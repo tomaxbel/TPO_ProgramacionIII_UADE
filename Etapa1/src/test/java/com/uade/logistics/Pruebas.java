@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Casos de prueba de las funcionalidades de la Etapa 1 (F1-F3) y Etapa 2 (A1, B3, B4). */
+/** Casos de prueba de las funcionalidades de la Etapa 1 (F1-F3), Etapa 2 (A1, B3, B4) y la mejora funcional. */
 class Pruebas {
 
     // ---------------- F1: OrganizadorPedidos ----------------
@@ -374,5 +374,58 @@ class Pruebas {
 
         assertTrue(resultado.factible());
         assertEquals(62, resultado.costoTotal()); // 50 (fijo, una sola vez) + 5 + 7
+    }
+
+    // ---------------- Mejora: RedMinimaMantenimiento ----------------
+
+    @Test
+    void redMinima_calculaArbolDeCostoMinimoAMano() {
+        RedMinimaMantenimiento disenador = new RedMinimaMantenimiento(redDeEjemplo());
+
+        // A mano (Kruskal, ordenando las 6 conexiones candidatas por costo):
+        // CentroC-CentroD(2), CentroA-CentroB(3), CentroB-CentroC(5), Deposito-CentroA(10) = 20.
+        // Deposito-CentroB(15) y CentroA-CentroC(20) se descartan: ya conectarían una componente consigo misma.
+        ResultadoRedMinima resultado = disenador.calcular();
+
+        assertTrue(resultado.factible());
+        assertEquals(20, resultado.costoTotal());
+        assertEquals(4, resultado.conexiones().size()); // n - 1 = 5 vértices - 1
+    }
+
+    @Test
+    void redMinima_usaElMenorCostoSiHayConexionEnAmbosSentidos() {
+        RedVial red = new RedVial();
+        red.agregarArista("A", "B", 10);
+        red.agregarArista("B", "A", 4);
+
+        ResultadoRedMinima resultado = new RedMinimaMantenimiento(red).calcular();
+
+        assertTrue(resultado.factible());
+        assertEquals(4, resultado.costoTotal());
+        assertEquals(1, resultado.conexiones().size());
+    }
+
+    @Test
+    void redMinima_informaCuandoLaRedNoSePuedeConectarPorCompleto() {
+        RedVial red = new RedVial();
+        red.agregarArista("A", "B", 5);
+        red.agregarVertice("Aislado");
+
+        ResultadoRedMinima resultado = new RedMinimaMantenimiento(red).calcular();
+
+        assertFalse(resultado.factible());
+        assertTrue(resultado.conexiones().isEmpty());
+    }
+
+    @Test
+    void redMinima_unSoloVerticeEsTrivialmenteFactible() {
+        RedVial red = new RedVial();
+        red.agregarVertice("Unico");
+
+        ResultadoRedMinima resultado = new RedMinimaMantenimiento(red).calcular();
+
+        assertTrue(resultado.factible());
+        assertEquals(0, resultado.costoTotal());
+        assertTrue(resultado.conexiones().isEmpty());
     }
 }
