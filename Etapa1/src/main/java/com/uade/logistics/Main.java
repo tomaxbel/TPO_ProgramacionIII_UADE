@@ -2,7 +2,10 @@ package com.uade.logistics;
 
 import java.util.Set;
 
-/** Demo de las funcionalidades de la Etapa 1 (F1, F2, F3) y la Etapa 2 (A1, B3, B4). */
+/**
+ * Demo de las funcionalidades de la Etapa 1 (F1, F2, F3), la Etapa 2 (A1, B3, B4)
+ * y la mejora funcional (red mínima de mantenimiento, árbol de recubrimiento mínimo).
+ */
 public class Main {
 
     public static void main(String[] args) {
@@ -12,6 +15,7 @@ public class Main {
         demoA1();
         demoB3();
         demoB4();
+        demoMejora();
     }
 
     private static void demoF1() {
@@ -183,6 +187,42 @@ public class Main {
         System.out.println("  Criterios de descarte aplicados: " + resultado.criteriosDescarte().size());
         for (String criterio : resultado.criteriosDescarte()) {
             System.out.println("    " + criterio);
+        }
+    }
+
+    private static void demoMejora() {
+        System.out.println();
+        System.out.println("=== Mejora: Red mínima de mantenimiento (árbol de recubrimiento mínimo) ===");
+
+        RedVial red = new RedVial();
+        red.agregarArista("Deposito", "CentroA", 10);
+        red.agregarArista("CentroA", "Deposito", 10);
+        red.agregarArista("Deposito", "CentroB", 15);
+        red.agregarArista("CentroB", "Deposito", 15);
+        red.agregarArista("CentroA", "CentroB", 3);
+        red.agregarArista("CentroB", "CentroA", 3);
+        red.agregarArista("CentroA", "CentroC", 20);
+        red.agregarArista("CentroC", "CentroA", 20);
+        red.agregarArista("CentroB", "CentroC", 5);
+        red.agregarArista("CentroC", "CentroB", 5);
+        red.agregarArista("CentroC", "CentroD", 2);
+        red.agregarArista("CentroD", "CentroC", 2);
+
+        RedMinimaMantenimiento disenador = new RedMinimaMantenimiento(red);
+        ResultadoRedMinima resultado = disenador.calcular();
+
+        if (!resultado.factible()) {
+            System.out.println("  La red no se puede conectar por completo.");
+        } else {
+            System.out.println("  Conexiones elegidas:");
+            for (ConexionSeleccionada conexion : resultado.conexiones()) {
+                System.out.println("    " + conexion.centroA() + " - " + conexion.centroB() + " (costo " + conexion.costo() + ")");
+            }
+            System.out.println("  Costo total: " + resultado.costoTotal());
+        }
+        System.out.println("  Traza:");
+        for (String paso : resultado.traza()) {
+            System.out.println("    " + paso);
         }
     }
 }
